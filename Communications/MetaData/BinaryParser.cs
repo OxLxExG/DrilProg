@@ -71,7 +71,7 @@ namespace Communications.MetaData
     // последняя структура с атрибутами: export(видимо ненужен), adr, serial является корневой 
     //   как правило имеет данные типа структура с атрибутами WRK RAM EEP
 
-    using atrs_t = List<(Atr Atr, object? value)>;
+    using atrs_t = List<(Atr Atr, object? Value)>;
     using datas_t = List<DataRoot>;
     using Tip = Byte;
 
@@ -624,7 +624,7 @@ namespace Communications.MetaData
         private static ((Atr Atr, object? value), int) GetArrayLen(atrs_t attr)
         {
             var a = attr.FirstOrDefault(a => a.Atr == Atr.array);// || a.Atr == Atr.array_w);
-            return (a, (a == default) ? 1 : (int) a.value!);
+            return (a, (a == default) ? 1 : (int) a.Value!);
 
         }
         private static void CloneDatas(datas_t src, datas_t dst)
@@ -722,7 +722,7 @@ namespace Communications.MetaData
                     var a = atrs.FirstOrDefault(o => (Tip)o.Atr == t);
                     if (a == default) atrs.Add(((Atr)t, value));
                     // последний парсинг имеет преимущество (для структур)
-                    else a.value = value;
+                    else a.Value = value;
                 }
             }
         }
@@ -772,7 +772,7 @@ namespace Communications.MetaData
                 }
                 else
                 {
-                    w.WriteAttributeString(Enum.GetName(typeof(Atr), attr.Atr)!, attr.value == null ? null : attr.value.ToString());
+                    w.WriteAttributeString(Enum.GetName(typeof(Atr), attr.Atr)!, attr.Value == null ? null : attr.Value.ToString());
                 }                    
             }
         }
@@ -944,7 +944,7 @@ namespace Communications.MetaData
                     if (_arrayShowLen == -1)
                     {
                         var a = attrs.FirstOrDefault(a => a.Atr == Atr.arrayShowLen);
-                        if (a != default) _arrayShowLen = (int) a.value!;
+                        if (a != default) _arrayShowLen = (int) a.Value!;
                         else _arrayShowLen = 0;
                     }
                     return _arrayShowLen;

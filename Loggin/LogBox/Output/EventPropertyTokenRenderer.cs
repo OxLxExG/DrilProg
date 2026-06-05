@@ -54,7 +54,7 @@ namespace Serilog.Sinks.RichTextBox.Output
                 // and 'w' for lowercase.
                 if (propertyValue is ScalarValue { Value: string literalString })
                 {
-                    var cased = Casing.Format(literalString, _token.Format);
+                    var cased = Casing.Format(literalString, _token.Format!);
                     writer.Write(cased);
                 }
                 else
@@ -65,7 +65,7 @@ namespace Serilog.Sinks.RichTextBox.Output
                 if (_token.Alignment.HasValue)
                 {
                     var str = writer.ToString();
-                    Padding.Apply(output, str, _token.Alignment);
+                    Padding.Apply(output, str!, _token.Alignment);
                 }
             }
         }

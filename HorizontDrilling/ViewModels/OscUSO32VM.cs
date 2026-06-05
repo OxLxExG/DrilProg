@@ -31,7 +31,8 @@ namespace HorizontDrilling.ViewModels
                     OnPropertyChanged();
                 }
             } 
-        } 
+        }
+        public BaseBusUSOVM baseBusUSOVM => (BaseBusUSOVM) RootFileRefFactory.FindByModelIDVM(Guid.Parse(ContentIDs[1]!))!;
         public OscUSO32VM()
         {
             ShowStrategy = Core.ShowStrategy.Bottom;

@@ -195,6 +195,9 @@
   <data name="lblWrnCatNotEmpty" xml:space="preserve">
     <value>Этот каталог не пуст</value>
   </data>
+  <data name="lblWrnFileExists" xml:space="preserve">
+    <value>Этот файл существует</value>
+  </data>
   <data name="msgDeleteFile" xml:space="preserve">
     <value>Delete file? {0}, all data mast bee lost</value>
   </data>

@@ -44,7 +44,7 @@ namespace Serilog.Sinks.RichTextBox.Output
             var lines = new StringReader(logEvent.Exception.ToString());
 
             string nextLine;
-            while ((nextLine = lines.ReadLine()) != null)
+            while ((nextLine = lines.ReadLine()!) != null!)
             {
                 var style = nextLine.StartsWith(_stackFrameLinePrefix) ? RichTextBoxThemeStyle.SecondaryText : RichTextBoxThemeStyle.Text;
                 var _ = 0;

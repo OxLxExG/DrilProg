@@ -10,13 +10,15 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Global;
+using HorizontDrilling.Models;
+//using Properties;
+using System.IO;
+using HorizontDrilling.Properties;
+using HorizontDrilling.ViewModels;
 
 namespace HorizontDrilling
 {
-    using Global;
-    using HorizontDrilling.Models;
-    using Properties;
-    using System.IO;
 
     record GlobalCulture(string Culture)
     {
@@ -60,7 +62,7 @@ namespace HorizontDrilling
 
 
             System.Threading.Thread.CurrentThread.CurrentUICulture = new CultureInfo(opt.Culture);
-            System.Threading.Thread.CurrentThread.CurrentCulture = new CultureInfo(opt.Culture);
+            System.Threading.Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;// new CultureInfo(opt.Culture);
 
             services.AddSingleton<IServiceProvider>(this);
             services.AddSingleton<IMenuKeyGestureService>(this);
@@ -71,7 +73,7 @@ namespace HorizontDrilling
                                 typeof(Communications.ServiceRegister),
                                 //typeof(ExceptLog.ServiceRegister),
                                 typeof(Loggin.ServiceRegister),
-                                typeof(HorizontDrilling.Services.ServiceRegister),
+                                typeof(Services.ServiceRegister),
                                 typeof(WpfDialogs.ServiceRegister),
                               ];
             foreach (var type in types)
@@ -126,33 +128,56 @@ namespace HorizontDrilling
             //pe.IsVisibleChanged += ((MainVindowVM)this.MainWindow.DataContext).DocIsVisibleChanged;
             //pe.AddToLayout(((IMainWindow)this.MainWindow).DockManager, Xceed.Wpf.AvalonDock.Layout.AnchorableShowStrategy.Left);
 
-            //RootFileDocumentVM.InstanceFactory = opt.UseGroup? new GroupFactory() : new VisitFactory();
-
             // загрузка корневого файла проекта 
+            LoadStartupRoot();
+
+            MainWindow.Show();
+
+            base.OnStartup(e);
+
+            if (ProjectWorkspaceSettings.CheckFileExists()) Settings.Default.Save();
+            //var path = System.Configuration.ConfigurationManager.OpenExeConfiguration(
+            //    System.Configuration.ConfigurationUserLevel.PerUserRoamingAndLocal).FilePath;
+        }
+
+        private static void LoadStartupRoot()
+        {
+            var rootFile = Settings.Default.CurrentRoot;
+            if (string.IsNullOrWhiteSpace(rootFile))
+            {
+               // CreateUnsavedRootVisit();                
+            }
+            else 
             try
             {
-                var rot = Settings.Default.CurrentRoot;
-                if (!string.IsNullOrEmpty(rot) && File.Exists(rot))
+                rootFile = Path.GetFullPath(rootFile);
+                if (File.Exists(rootFile))
                 {
-                    ProjectFile.LoadRoot(rot);// RootFileDocumentVM.InstanceFactory!.LoadNew(rot) as RootFileDocumentVM;
+                    ProjectRootService.OpenRoot(rootFile);
+                }
+                else
+                {                    
+                 //   CreateUnsavedRootVisit();
                 }
             }
             catch
             {
-                Settings.Default.CurrentRoot = string.Empty;
-                Settings.Default.Save();
-                throw;
+               // CreateUnsavedRootVisit();
             }
-            finally
-            {
-                MainWindow.Show();
+        }
 
-                VMBaseForm.OnVisibleChange(null);
-
-                base.OnStartup(e);
-            }
-            //var path = System.Configuration.ConfigurationManager.OpenExeConfiguration(
-            //    System.Configuration.ConfigurationUserLevel.PerUserRoamingAndLocal).FilePath;
+        private static void CreateUnsavedRootVisit()
+        {
+            FileReferenceFactory.Root = new FileReference(
+                null,
+                typeof(Visit),
+                new Visit(),
+                [
+                    new FileReference(null, typeof(VisitVM), new VisitVM()),
+                    new FileReference(null, typeof(RootDockManagerVM), new RootDockManagerVM()),
+                    new FileReference(null, typeof(RootDockManagerView), new RootDockManagerView()),
+                ]);
+            ProjectLinker.Link(FileReferenceFactory.Root);
         }
         // IServiceProvider
         public object? GetService(Type serviceType) => serviceProvider.GetService(serviceType);

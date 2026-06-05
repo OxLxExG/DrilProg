@@ -10,6 +10,9 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Data;
 using System.Xml;
+using System.Xml.Schema;
+using System.Xml.Serialization;
+using Xceed.Wpf.AvalonDock;
 using Xceed.Wpf.AvalonDock.Layout;
 using Xceed.Wpf.AvalonDock.Layout.Serialization;
 
@@ -33,6 +36,41 @@ namespace HorizontDrilling
             else return Binding.DoNothing; 
         }
     }
+    public interface IDockManagerSerialization
+    {
+        void Serialize(System.Xml.XmlWriter writer);
+        void Deserialize(System.Xml.XmlReader reader);
+    }
+
+    public class RootDockManagerView : IXmlSerializable
+    {
+        public XmlSchema? GetSchema() => null;
+        public void ReadXml(XmlReader reader)
+        {
+            if (reader.IsEmptyElement)
+            {
+                reader.ReadStartElement();
+                return;
+            }
+
+            reader.ReadStartElement();
+            reader.MoveToContent();
+
+            using (RootDockManagerVM.Current?.DelayDirty())
+            {
+                if (reader.NodeType == XmlNodeType.Element) 
+                    VMBase.ServiceProvider.GetRequiredService<IDockManagerSerialization>().Deserialize(reader);
+            }
+
+            reader.MoveToContent();
+            if (reader.NodeType == XmlNodeType.EndElement)
+                reader.ReadEndElement();
+        }
+        public void WriteXml(XmlWriter writer) =>
+            VMBase.ServiceProvider.GetRequiredService<IDockManagerSerialization>().Serialize(writer);
+
+    }
+
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
@@ -43,36 +81,29 @@ namespace HorizontDrilling
         {
             CloseProgramCommand.Shutdown();
         }
-        //public bool IsDark
-        //{
-        //    get => (bool)GetValue(IsDarkProperty);
-        //    set => SetValue(IsDarkProperty, value);
-        //}
-
-        //public static readonly DependencyProperty IsDarkProperty = DependencyProperty.Register("IsDark", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, OnIsDarkChanged));
-
-        //private static void OnIsDarkChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        //{
-        //    ((MainWindow)d).ChangeTheme((bool)e.OldValue);
-        //}
-
-        //private void ChangeTheme(bool oldValue)
-        //{
-        //    ResourceLocator.SetColorScheme(Application.Current.Resources, oldValue ? ResourceLocator.LightColorScheme : ResourceLocator.DarkColorScheme);
-        //}
-
         public MainWindow(MainVindowVM vm)
         {
             InitializeComponent();
 
             DataContext = vm;
-
-            VMBaseForm.OnFocus += (o) =>
+            
+            VMBaseForm.OnFocusRequest += (o) =>
             {
-                var w = dockManager.FloatingWindows.FirstOrDefault(
-                    w => w.Model.Descendents().OfType<LayoutContent>().FirstOrDefault(
-                        lc => lc.Content == o) != null);
-                w?.Focus();
+                // 1. Пытаемся найти среди плавающих окон
+                var floatingWindow = dockManager.FloatingWindows.FirstOrDefault(w =>
+                    w.Model.Descendents()
+                           .OfType<LayoutContent>()
+                           .Any(lc => lc.Content == o));
+
+                if (floatingWindow != null)
+                {
+                    floatingWindow.Focus();
+                }
+                else
+                {
+                    // 2. Если не в плавающем — фокус на сам DockingManager для вкладок
+                    dockManager.Focus();
+                }
             };
         }
 
@@ -91,26 +122,11 @@ namespace HorizontDrilling
                 toolBarButtonGliph.BandIndex = Properties.Settings.Default.ToolBarGlyph_Index;
                 toolBarButtonText.Band = Properties.Settings.Default.ToolBarTxt_Band;
                 toolBarButtonText.BandIndex = Properties.Settings.Default.ToolBarTxt_Index;
-                //using (TextReader reader = new StringReader(Properties.Settings.Default.XMLDockManager))
-                //{
-                //    var serializer = new XmlLayoutSerializer(dockManager);
-
-                //    serializer.LayoutSerializationCallback += (s, args) =>
-                //        args.Content = DockManagerVM.AddOrGet(args.Model.ContentId, FormAddedFrom.DeSerialize);
-
-                //    serializer.Deserialize(reader);
-                //}
             }
         }
 
         private void WindowMain_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            //using (StringWriter textWriter = new StringWriter())
-            //{
-            //    var serializer = new XmlLayoutSerializer(dockManager);
-            //    serializer.Serialize(textWriter);
-            //    Properties.Settings.Default.XMLDockManager = textWriter.ToString();
-            //}             
             Properties.Settings.Default.Top = WindowMain.RestoreBounds.Top;
             Properties.Settings.Default.Left = WindowMain.RestoreBounds.Left;
             Properties.Settings.Default.Height = WindowMain.RestoreBounds.Height;
@@ -142,8 +158,10 @@ namespace HorizontDrilling
         //    RootFileDocumentVM.SetVMDrity();
         //}
 
+
         public void Serialize(XmlWriter writer)
         {
+            // XmlLayoutSerializer — стандартный механизм AvalonDock
             var serializer = new XmlLayoutSerializer(dockManager);
             serializer.Serialize(writer);
         }
@@ -152,26 +170,27 @@ namespace HorizontDrilling
         {
             var serializer = new XmlLayoutSerializer(dockManager);
 
-            serializer.LayoutSerializationCallback += (s, args) =>
-                args.Content = DockManagerVM.AddOrGet(args.Model.ContentId, FormAddedFrom.DeSerialize);
+            // 1. Получаем доступ к текущему менеджеру через статический Current
+            var currentManager = RootDockManagerVM.Current ?? throw new Exception("Нет доступа к текущему менеджеру при десериализации разметки");
 
-            serializer.Deserialize(reader);
-        }
+            // 2. Используем IDelayDirtyDoc, чтобы загрузка разметки не выставила IsDirty = true
+            using (currentManager?.DelayDirty())
+            {
+                serializer.LayoutSerializationCallback += (s, args) =>
+                {
+                    // 3. Восстанавливаем контент формы по её ContentId
+                    // Если формы нет в коллекции, AddOrGet создаст её через реестр фабрик
+                    var content = currentManager?.AddOrGet(args.Model.ContentId);
 
-        public void Serialize(string File)
-        {
-            var serializer = new XmlLayoutSerializer(dockManager);
-            serializer.Serialize(File);
-        }
+                    if (content != null)
+                    {
+                        args.Content = content;
+                    }
+                };
 
-        public void Deserialize(string File)
-        {
-            var serializer = new XmlLayoutSerializer(dockManager);
-
-            serializer.LayoutSerializationCallback += (s, args) =>
-                args.Content = DockManagerVM.AddOrGet(args.Model.ContentId, FormAddedFrom.DeSerialize);
-
-            serializer.Deserialize(File);
+                // Выполняем десериализацию структуры окон
+                serializer.Deserialize(reader);
+            }
         }
     }
 }

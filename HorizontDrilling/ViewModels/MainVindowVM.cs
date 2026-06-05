@@ -2,10 +2,12 @@
 using CommunityToolkit.Mvvm.Input;
 using Core;
 using Global;
+using HorizontDrilling.Models;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.ComponentModel;
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -44,7 +46,7 @@ namespace HorizontDrilling.ViewModels
         {
             try
             {
-                RootFileDocumentVM.Instance?.Remove(false);
+                if (FileReferenceFactory.Root != null) CloseAllVM.ShowDialog(FileReferenceFactory.Root);                
             }
             catch (CancelDialogException)
             {
@@ -53,8 +55,9 @@ namespace HorizontDrilling.ViewModels
             Application.Current.Shutdown();
 
         }
-
+#pragma warning disable CS0067
         public event EventHandler? CanExecuteChanged;
+#pragma warning restore CS0067
 
         public bool CanExecute(object? parameter)
         {
@@ -66,26 +69,49 @@ namespace HorizontDrilling.ViewModels
         }
     }
 
-    [ValueConversion(typeof(RootFileDocumentVM), typeof(string))]
-    public class RootFileDocumentVMtoStringConverter : IValueConverter
+    [ValueConversion(typeof(FileReference), typeof(string))]
+    public class RootFileReferenceToStringConverter : IMultiValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
-            if (targetType == typeof(string))
+            // values[0] — это FileReference (Root)
+            // values[1] — это bool (IsDirty)
+
+            if (values[0] is FileReference rd)
             {
-                if (value != null && value is VMBaseFileDocument rd) 
-                {
-                    return (rd.IsNew ? rd.FileName : rd.FileFullName) + (rd.IsDirty ? "*" : ""); 
-                }
-                return string.Empty;
+                string path = rd.FullPath ?? "";
+                bool isDirty = values[1] is bool b && b; // Проверка на true
+
+                return $"{path}{(isDirty ? "*" : "")}";
             }
-            return Binding.DoNothing;
+
+            return "*";
         }
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+
+        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
         {
             throw new NotImplementedException();
         }
     }
+    //public class RootFileReferenceToStringConverter : IValueConverter
+    //{
+    //    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    //    {
+    //        if (targetType == typeof(string))
+    //        {
+    //            if (value != null && value is FileReference rd) 
+    //            {
+    //                return (rd.FullPath) + ((rd.Model as IDirtyDoc)?.IsDirty == true ? "*" : ""); 
+    //            }
+    //            return "*";
+    //        }
+    //        return Binding.DoNothing;
+    //    }
+    //    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    //    {
+    //        throw new NotImplementedException();
+    //    }
+    //}
     [RegService(null)]
     public class MainVindowVM : VMBase
     {
@@ -105,7 +131,11 @@ namespace HorizontDrilling.ViewModels
         public MenuVM MenuVM { get; private set; }
         public ToolBarVM ToolGlyphVM { get; private set; }
         public ToolBarVM ToolTextVM { get; private set; }
-        public ComplexFileDocumentVM? RootDocInstance => RootFileDocumentVM.Instance;
+        //public RootDockManagerVM? DockManager => RootDockManagerVM.Current;
+        //public FileReference? RootReference => FileReferenceFactory.Root;
+        //public string RootTitle => string.IsNullOrWhiteSpace(FileReferenceFactory.Root?.FullPath)
+        //    ? string.Empty
+        //    : Path.GetFileName(FileReferenceFactory.Root.FullPath);
         public MainVindowVM(MenuVM m, IToolServer t)
         {
             ToolGlyphVM = new ToolBarVM { ContentID = "ToolGlyph" };
@@ -113,12 +143,13 @@ namespace HorizontDrilling.ViewModels
             t.AddBar(ToolGlyphVM);
             t.AddBar(ToolTextVM);
             MenuVM = m;
-            RootFileDocumentVM.StaticPropertyChanged += (o, e) =>
-            {
-                if (e.PropertyName == "Instance" || e.PropertyName == "IsDirty" || e.PropertyName == "IsNew") 
-                     OnPropertyChanged(nameof(RootDocInstance));
-            };
         }
+        //public void RefreshRoot()
+        //{
+        //    OnPropertyChanged(nameof(DockManager));
+        //    OnPropertyChanged(nameof(RootReference));
+        //    OnPropertyChanged(nameof(RootTitle));
+        //}
         public ICommand CloseProgramCommand => new CloseProgramCommand();
         //public ICommand MaximizeWindowCommand => new RelayCommand(() => CurWindowState = WindowState.Maximized);
         //public ICommand MinimizeWindowCommand => new RelayCommand(() => CurWindowState = WindowState.Minimized);

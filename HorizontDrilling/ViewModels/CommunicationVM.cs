@@ -18,6 +18,9 @@ namespace HorizontDrilling.ViewModels
     public static class CommunicationVM
     {
     }
+    [XmlInclude(typeof(SerialVM))]
+    [XmlInclude(typeof(NetVM))]
+    [XmlInclude(typeof(NopConVM))]
     public abstract class ConVM : VMBase
     {
         protected virtual void OnShowMonitor() { }
@@ -47,7 +50,8 @@ namespace HorizontDrilling.ViewModels
         {
             UpdateConn();            
         }
-        protected override void OnShowMonitor()=> DockManagerVM.AddOrGetandShow($"{nameof(MonitorVM)}@{ConID()}", FormAddedFrom.User);
+        protected override void OnShowMonitor() =>
+            RootDockManagerVM.Current?.AddOrGet($"{nameof(MonitorVM)}@{ConID()}")?.Focus();
         protected abstract string ConID();
         protected abstract IAbstractConnection Create();
 

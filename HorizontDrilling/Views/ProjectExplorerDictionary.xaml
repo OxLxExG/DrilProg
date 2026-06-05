@@ -13,6 +13,8 @@
 
     <c:MenuTemplateSelector x:Key="MenuTemplateSelectorVMKey" />
     <v:ProjectExplorerTemplateSelector x:Key="DataTemplateSelectorKey" />
+    <v:InstanceConverter x:Key="InstanceConverterKey" />
+    <v:FileReferenceToViewModelConverter x:Key="FileReferenceToViewModelConverterKey" />
     <v:BoolToVisibilityConverter x:Key="BoolToVisibility" />
 
     <!--<Style x:Key="VMBaseStyle"
@@ -118,6 +120,8 @@
     <Style x:Key="VMBaseStyle"
            TargetType="{x:Type v:TreeViewItemSubHeader}">
         <!--BasedOn="{StaticResource {x:Type TreeViewItem}}">-->
+        <Setter Property="IsSubHeaderVisible"
+                Value="{Binding IsSubHeaderVisible, Mode=TwoWay}" />
         <Setter Property="IsExpanded"
                 Value="{Binding IsExpanded, Mode=TwoWay}" />
         <Setter Property="IsSelected"
@@ -125,7 +129,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type v:TreeViewItemSubHeader}" >
-                        <Grid>
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition MinWidth="19"
                                               Width="Auto" />
@@ -140,7 +144,7 @@
                                       ClickMode="Press"
                                       IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource Mode=TemplatedParent}}"
                                       Style="{StaticResource ExpandCollapseToggleStyle}" />
-                            
+
 
                         <Border x:Name="Bd"
                                 Background="{TemplateBinding Background}"
@@ -149,30 +153,35 @@
                                 Grid.Column="1"
                                 Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="true">
-                                <ContentPresenter x:Name="PART_Header"
+                            <ContentPresenter x:Name="PART_Header"
                                               ContentSource="Header"
                                               TextElement.Foreground="{DynamicResource {x:Static adonisUi:Brushes.ForegroundBrush}}"
                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                         </Border>
-                            
-                        <StackPanel x:Name="sub" Grid.Column="1" 
+
+                        <StackPanel x:Name="sub" Grid.Column="1"                                     
                                     Grid.ColumnSpan="2"
                                     Grid.Row="1">
 
                             <ContentPresenter x:Name="PART_SubHeader"
-                                              ContentSource="SubHeader"
+                                              ContentSource="SubHeader"                                              
                                               TextElement.Foreground="{DynamicResource {x:Static adonisUi:Brushes.ForegroundBrush}}"
                                               Content="{TemplateBinding SubHeader}"
                                               ContentTemplate="{TemplateBinding SubHeaderTemplate}"
                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
                             </ContentPresenter>
-                            
+
                             <ItemsPresenter x:Name="ItemsHost" />
                         </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsSubHeaderVisible" Value="False">
+                            <Setter TargetName="PART_SubHeader"
+                                Property="Visibility"
+                                Value="Collapsed" />
+                        </Trigger>
                         <Trigger Property="IsExpanded"
                                  Value="false">
                             <!--<Setter Property="Visibility"
@@ -244,31 +253,20 @@
         </Setter>
     </Style>
 
-     <DataTemplate x:Key="VisitDocumentSubHeader" DataType="{x:Type vm:VisitDocument}">
+    <HierarchicalDataTemplate x:Key="VisitVMHeader"
+                              DataType="{x:Type vm:VisitVM}"
+                              ItemsSource="{Binding ChildViewModels}">
+            <TextBlock FontWeight="Bold"
+                       Text="{x:Static res:Resources.tProject}" />
+    </HierarchicalDataTemplate>
+
+    <DataTemplate x:Key="VisitVMSubHeader" DataType="{x:Type vm:VisitVM}">
         <v:VisitUI Style="{StaticResource DataTemplateStyle}"/>
     </DataTemplate>
 
-    <HierarchicalDataTemplate x:Key="VisitDocumentHeader"
-                              DataType="{x:Type vm:VisitDocument}"
-                              ItemsSource="{Binding Items}">
-
-        <TextBlock 
-                   FontWeight="Bold"
-                   Text="{Binding FileName}"
-                   Style="{StaticResource DataTemplateStyle}" />
-        
-    </HierarchicalDataTemplate>
-
-    <HierarchicalDataTemplate x:Key="HeaderHelperHeader" 
-                              DataType="{x:Type vm:HeaderHelper}"
-                              ItemsSource="{Binding Items}">
-        <TextBlock Text="{Binding Header}"/>
-    </HierarchicalDataTemplate>
-
-
     <HierarchicalDataTemplate x:Key="TripVMHeader"
                               DataType="{x:Type vm:TripVM}"
-                              ItemsSource="{Binding Items}">
+                              ItemsSource="{Binding TreeChildViewModels}">
         <TextBlock Text="{x:Static res:Resources.tTrip}"
                    FontWeight="Bold"
                    Style="{StaticResource DataTemplateStyle}" />
@@ -278,7 +276,7 @@
                   DataType="{x:Type vm:TripVM}">
         <!--<StackPanel Orientation="Vertical">-->
             <!--<TextBlock Text="{Binding trip.Delay}" />-->
-        <TextBlock Text="{Binding trip.DTimStart}"
+        <TextBlock Text="{Binding Model.DTimStart}"
                    Style="{StaticResource DataTemplateStyle}" />
             <!--<TextBlock Text="{Binding trip.DTimStartDrilling}" />
             <TextBlock Text="{Binding trip.DTimStop}" />
@@ -402,7 +400,7 @@
 
     <HierarchicalDataTemplate x:Key="BusUSO32VMHeader"
                               DataType="{x:Type vm:BusUSO32VM}"
-                              ItemsSource="{Binding Items}">
+                              ItemsSource="{Binding ChildViewModels}">
         <StackPanel Orientation="Horizontal">
             <TextBlock Style="{StaticResource DataTemplateStyle}"
                        Foreground="{DynamicResource {x:Static adonisUi:Brushes.HyperlinkBrush}}" VerticalAlignment="Center">
@@ -454,7 +452,7 @@
 
     <HierarchicalDataTemplate x:Key="BusPBVMHeader"
                               DataType="{x:Type vm:BusPBVM}"
-                              ItemsSource="{Binding Items}">
+                              ItemsSource="{Binding ChildViewModels}">
         <StackPanel Orientation="Horizontal">
         <TextBlock Style="{StaticResource DataTemplateStyle}"
                        Foreground="{DynamicResource {x:Static adonisUi:Brushes.HyperlinkBrush}}">

@@ -1,16 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.Input;
-using Connections;
 using Core;
 using Global;
 using HorizontDrilling.Models;
 using HorizontDrilling.Properties;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.ObjectModel;
-using System.Collections.Specialized;
-using System.IO;
-using System.Linq;
-using System.Xml.Serialization;
 
 namespace HorizontDrilling.ViewModels
 {
@@ -63,24 +56,24 @@ namespace HorizontDrilling.ViewModels
     [RegService(typeof(IMenuItemClient), IsSingle: false)]
     internal class ProjectsGroupMenuFactory : IMenuItemClient
     {
-        internal static IFileOpenDialog GetFileOpenDialog()
-        {
-            var od = VMBase.FOpen();
-            //od.Title = Resources.nfile_Open_ALL;
+        //internal static IFileOpenDialog GetFileOpenDialog()
+        //{
+        //    var od = VMBase.FOpen();
+        //    //od.Title = Resources.nfile_Open_ALL;
 
-            od.InitialDirectory = ProjectFile.WorkDirs.Count > 0 ? ProjectFile.WorkDirs[0]! : ProjectFile.RootDir;
-            //od.Filter = $"{Resources.nfile_Flt_ALL} (.vst, .vstgrp)|*.vst;*.vstgrp";
+        //    od.InitialDirectory = ProjectFile.WorkDirs.Count > 0 ? ProjectFile.WorkDirs[0]! : ProjectFile.RootDir;
+        //    //od.Filter = $"{Resources.nfile_Flt_ALL} (.vst, .vstgrp)|*.vst;*.vstgrp";
 
-            object[] o = new object[]
-                {
-                                $"{Environment.GetFolderPath(Environment.SpecialFolder.CommonDocuments)}\\Горизонт\\WorkProg\\Projects\\",
-                                new Guid("FDD39AD0-238F-46AF-ADB4-6C85480369C7"),//документы
-                                new Guid("1777F761-68AD-4D8A-87BD-30B759FA33DD"),//избрвнное
-                };
-            var o2 = ProjectFile.WorkDirs.Cast<object>().ToArray();
-            od.CustomPlaces = o2.Concat(o).ToArray();
-            return od;
-        }
+        //    object[] o = new object[]
+        //        {
+        //                        $"{Environment.GetFolderPath(Environment.SpecialFolder.CommonDocuments)}\\Горизонт\\WorkProg\\Projects\\",
+        //                        new Guid("FDD39AD0-238F-46AF-ADB4-6C85480369C7"),//документы
+        //                        new Guid("1777F761-68AD-4D8A-87BD-30B759FA33DD"),//избрвнное
+        //        };
+        //    var o2 = ProjectFile.WorkDirs.Cast<object>().ToArray();
+        //    od.CustomPlaces = o2.Concat(o).ToArray();
+        //    return od;
+        //}
         //private static readonly Type[] obj = {
         //                    typeof(DevicePB),
         //                    typeof(DeviceTelesystem),
@@ -110,6 +103,7 @@ namespace HorizontDrilling.ViewModels
                 VMBase.ServiceProvider.GetRequiredService<LastGroupMenuVM>(),
                 VMBase.ServiceProvider.GetRequiredService<LastFileMenuVM>()
             });
+
             //s.Add(NewProjectGroup.ParentStaticRootID, new CommandMenuItemVM(NewProjectGroup)
             //{
             //    IconSource = "pack://application:,,,/Images/NewProject.PNG",
@@ -126,13 +120,20 @@ namespace HorizontDrilling.ViewModels
             //    //        RootFileDocumentVM.Instance = RootFileDocumentVM.InstanceFactory!.LoadNew(file) as RootFileDocumentVM);
             //    //})
             // }); 
+
             s.Add(NewProject.ParentStaticRootID, new CommandMenuItemVM(NewProject)
             {
                 IconSource = "pack://application:,,,/Images/NewProject.PNG",
                 InputGestureText = "Ctrl+V",
                 Command = new RelayCommand(() =>
                 {
-                    ProjectFile.CreateNewProject(VMBase.ServiceProvider.GetRequiredService<ICreateNewVisitDialog>());
+                    var d = VMBase.ServiceProvider.GetRequiredService<IDialogService>();
+                    var vm = new CreateVisitVM();
+                    vm.CurrentGroupSelected = false;
+                    if (d.ShowDialog(vm) == true)                    
+                        ProjectRootService.CreateNewProject(vm.BuildPlan());
+                   
+                    // ProjectFile.CreateNewProject(VMBase.ServiceProvider.GetRequiredService<ICreateNewVisitDialog>());
 
                     //var nnk = BinaryParser.Parse(BinaryParser.Meta_NNK);
                     //var cal = BinaryParser.Parse(BinaryParser.Meta_CAL);
@@ -190,15 +191,24 @@ namespace HorizontDrilling.ViewModels
                 IconSource = "pack://application:,,,/Images/OpenProject.PNG",
                 Command = new RelayCommand(() =>
                 {
-                    string file = string.Empty;
-                    var od = GetFileOpenDialog();
-                    od.Title = Resources.nfile_Open_ALL;
-                    od.Filter = $"{Resources.nfile_Flt_ALL} (.vst, .vstgrp)|*.vst;*.vstgrp";
-                    if (od.ShowDialog(s => file = s))
+                    var d = VMBase.ServiceProvider.GetRequiredService<IFileDialogService>();
+                    var vm = new OpenProjectDialogVM();
+                    if (d.ShowDialog(vm) == true && !string.IsNullOrEmpty(vm.FileName))
                     {
-                        ProjectFile.CloseRoot(true);
-                        ProjectFile.CreateOldProject(file);
+                            ProjectRootService.CloseRoot(true);
+                            ProjectRootService.OpenRoot(vm.FileName);
                     }
+
+                    //string file = string.Empty;
+                    //var od = GetFileOpenDialog();
+                    //od.Title = Resources.nfile_Open_ALL;
+                    //od.Filter = $"{Resources.nfile_Flt_ALL} (.vst, .vstgrp)|*.vst;*.vstgrp";
+                    //if (od.ShowDialog(s => file = s))
+                    //{
+                    //    ProjectFile.CloseRoot(true);
+                    //    ProjectFile.CreateOldProject(file);
+                    //}
+
                     //string ProjName = "D:\\Projects\\C#\\WorkProgMain\\bin\\Project.xml";
                     //Visit? visIn = null;
                     //using (var file = File.OpenRead(ProjName))
@@ -228,7 +238,11 @@ namespace HorizontDrilling.ViewModels
 //                IconSource = "pack://application:,,,/Images/OpenProject.PNG",
                 Command = new RelayCommand(() =>
                 {
-                    ProjectFile.AddNewProject(VMBase.ServiceProvider.GetRequiredService<ICreateNewVisitDialog>());
+                    var d = VMBase.ServiceProvider.GetRequiredService<IDialogService>();
+                    var vm = new CreateVisitVM();
+                    vm.CurrentGroupSelected = true;
+                    if (d.ShowDialog(vm) == true)
+                        ProjectRootService.AddNewProject(vm.BuildPlan());
                 })
             });
             s.Add(AddProject.ParentStaticRootID, new CommandMenuItemVM(AddProject)
@@ -236,14 +250,22 @@ namespace HorizontDrilling.ViewModels
   //              IconSource = "pack://application:,,,/Images/OpenProject.PNG",
                 Command = new RelayCommand(() =>
                 {
-                    string file = string.Empty;
-                    var od = GetFileOpenDialog();
-                    od.Title = Resources.nfile_Open_ALL;
-                    od.Filter = $"{Resources.nfile_Flt_ALL} (.vst)|*.vst";
-                    if (od.ShowDialog(s => file = s))
+
+                    var d = VMBase.ServiceProvider.GetRequiredService<IFileDialogService>();
+                    var vm = new AddVisitDialogVM();
+                    if (d.ShowDialog(vm) == true && !string.IsNullOrEmpty(vm.FileName))
                     {
-                        ProjectFile.Add(file);
+                        ProjectRootService.AddVisit(vm.FileName);
                     }
+
+                    //string file = string.Empty;
+                    //var od = GetFileOpenDialog();
+                    //od.Title = Resources.nfile_Open_ALL;
+                    //od.Filter = $"{Resources.nfile_Flt_ALL} (.vst)|*.vst";
+                    //if (od.ShowDialog(s => file = s))
+                    //{
+                    //    ProjectFile.Add(file);
+                    //}
                 })
             });
             var add = s.Find(AddProject.ParentStaticRootID);

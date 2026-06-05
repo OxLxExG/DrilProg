@@ -1,7 +1,9 @@
-﻿using CommunityToolkit.Mvvm.Input;
+﻿using Communications.MetaData;
+using CommunityToolkit.Mvvm.Input;
 using Core;
 using Global;
 using HorizontDrilling.Models;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.ObjectModel;
 
@@ -35,12 +37,126 @@ namespace HorizontDrilling.ViewModels
     //public class HiddenVM: OnSubMenuOpenMenuItemVM { }
 
     [RegService(null)]
-    public class MenuVM : VMBase//, IMenuItemServer
+    public partial class MenuVM : VMBase//, IMenuItemServer
     {
+        static MenuItemVM? addRootMenu = null;
+        static CommandMenuItemVM? addNewVisitMenu = null;
+        static CommandMenuItemVM? addProjectMenu = null;
         public ObservableCollection<PriorityItem> RootItems => MenuServer.Items;
+        public static void UpdateAddProjectEnable()
+        {
+            var isGroup = ProjectWorkspaceSettings.CurrentRootIsGroup;
+            if (addRootMenu != null) addRootMenu.IsEnable = isGroup;
+            if (addNewVisitMenu != null) addNewVisitMenu.IsEnable = isGroup;
+            if (addProjectMenu != null) addProjectMenu.IsEnable = isGroup;
+        }
+        private TripVM AddTrip(VisitCreationPlan plan)
+        {
+            var visit = FileReferenceFactory.Root.FindByPath(plan.VisitFile);
+            var visitVM = visit!.FindIVM();
+            if (visitVM.Model is VisitVM visitViewModel)
+            {
+                var tripvm = visitViewModel.AddTrip();
+                tripvm.Model.DTimStart = DateTime.Now - TimeSpan.FromDays(1);
+
+                var cons = new SerialVM { BaudRate = 125000, PortName = "COM5", };
+                var conn = new NetVM { Host = "localhost", Port = 55555 };
+
+                tripvm.AddDevice(new DevicePB { MetaData = BinaryParser.Parse(BinaryParser.Meta_CAL) }, new BusPBVM { VMConn = cons });
+
+                var busVM = new BusPBVM { VMConn = conn };
+
+                tripvm.AddDevice(new DevicePB { MetaData = BinaryParser.Parse(BinaryParser.Meta_Ind) }, busVM);
+                tripvm.AddDevice(new DevicePB { MetaData = BinaryParser.Parse(BinaryParser.Meta_NNK) }, busVM);
+                tripvm.AddDevice(new DeviceTelesystem(), new BusUSO32VM { VMConn = new NopConVM() });
+
+                return tripvm;
+            }
+            throw new InvalidOperationException("Failed to add trip to the specified visit.");
+        }
         public MenuVM(IMenuItemServer menuItemServer) 
         {
             MMenus.CreateMenusStructure();
+            addRootMenu = menuItemServer.Find(MMenus.AddProject.ParentStaticRootID);
+
+
+            menuItemServer.Add(MMenus.NewProject.ParentStaticRootID, new CommandMenuItemVM(MMenus.NewProject)
+            {
+                IconSource = "pack://application:,,,/Images/NewProject.png",
+                InputGestureText = "Ctrl+V",
+                Command = new RelayCommand(() =>
+                {
+                    var dialog = ServiceProvider.GetRequiredService<IDialogService>();
+                    var vm = new CreateVisitVM
+                    {
+                        CurrentGroupSelected = false
+                    };
+
+                    if (dialog.ShowDialog(vm) == true)
+                    {
+                        var plan = vm.BuildPlan();          
+                        ProjectRootService.CreateNewProject(plan);
+                        UpdateAddProjectEnable();
+                        AddTrip(plan);
+
+                    }
+                })
+            });
+
+            menuItemServer.Add(MMenus.OpenALL.ParentStaticRootID, new CommandMenuItemVM(MMenus.OpenALL)
+            {
+                IconSource = "pack://application:,,,/Images/OpenProject.png",
+                Command = new RelayCommand(() =>
+                {
+                    var dialog = ServiceProvider.GetRequiredService<IFileDialogService>();
+                    var vm = new OpenProjectDialogVM();
+
+                    if (dialog.ShowDialog(vm) == true && !string.IsNullOrEmpty(vm.FileName))
+                    {
+                        ProjectRootService.CloseRoot();
+                        ProjectRootService.OpenRoot(vm.FileName);
+                        UpdateAddProjectEnable();
+                    }
+                })
+            });
+
+            addNewVisitMenu = new CommandMenuItemVM(MMenus.AddNewVisit)
+            {
+                Command = new RelayCommand(() =>
+                {
+                    var dialog = ServiceProvider.GetRequiredService<IDialogService>();
+                    var vm = new CreateVisitVM
+                    {
+                        CurrentGroupSelected = true
+                    };
+
+                    if (dialog.ShowDialog(vm) == true)
+                    {
+                        var plan = vm.BuildPlan();
+                        ProjectRootService.AddNewVisit(plan);
+                        UpdateAddProjectEnable();
+                        AddTrip(plan);
+                    }
+                })
+            };
+            menuItemServer.Add(MMenus.AddNewVisit.ParentStaticRootID, addNewVisitMenu);
+
+            addProjectMenu = new CommandMenuItemVM(MMenus.AddProject)
+            {
+                Command = new RelayCommand(() =>
+                {
+                    var dialog = ServiceProvider.GetRequiredService<IFileDialogService>();
+                    var vm = new AddVisitDialogVM();
+
+                    if (dialog.ShowDialog(vm) == true && !string.IsNullOrEmpty(vm.FileName))
+                    {
+                        ProjectRootService.AddVisit(vm.FileName);
+                        UpdateAddProjectEnable();
+                    }
+                })
+            };
+            menuItemServer.Add(MMenus.AddProject.ParentStaticRootID, addProjectMenu);
+            UpdateAddProjectEnable();
 
             menuItemServer.Add(RootMenusID.NFile, new MenuItemVM[]
             {
@@ -152,7 +268,13 @@ namespace HorizontDrilling.ViewModels
                             Header = MMenus.SaveAll.Header,
                             ContentID = MMenus.SaveAll.ContentID,
                             InputGestureText = "Ctrl+S",
-                            Command = new RelayCommand(() => RootFileDocumentVM.Instance?.Save())
+                            Command = new RelayCommand(() =>
+                            {
+                                if (FileReferenceFactory.Root != null)
+                                {
+                                    FileReferenceFactory.Save(FileReferenceFactory.Root);
+                                }
+                            })
                         },
                         new CommandMenuItemVM 
                         {
@@ -161,12 +283,16 @@ namespace HorizontDrilling.ViewModels
                             ContentID = MMenus.CloseAll.ContentID,
                             Command = new RelayCommand(() => 
                             {
-                                ProjectFile.CloseRoot(true);
+                                ProjectRootService.CloseRoot(true);
+                                RootDockManagerVM.Current = null;
+                                UpdateAddProjectEnable();
                                 
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
+                                GC.Collect();
+                                GC.WaitForPendingFinalizers();
                             })
                         },
+                        new LastGroupMenuVM(),
+                        new LastFileMenuVM(),
                         new CommandMenuItemVM
                         {
                             Priority =100000,
@@ -177,7 +303,6 @@ namespace HorizontDrilling.ViewModels
 
             }); 
             menuItemServer.Add(RootMenusID.ROOT,new MenuHiddens());
-
         }
     }
 }

@@ -1,19 +1,8 @@
 ﻿using AdonisUI.Controls;
-using Core;
+using HorizontDrilling.ViewModels;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace HorizontDrilling.Views
 {
@@ -72,12 +61,17 @@ namespace HorizontDrilling.Views
     /// <summary>
     /// Логика взаимодействия для FileSaveDialog.xaml
     /// </summary>
-    public partial class FileSaveDialog : AdonisWindow
+    public partial class CloseAllVD : AdonisWindow
     {
-        public BoxResult Result { get; set; } = BoxResult.Cancel;
-        public FileSaveDialog()
+        //public BoxResult Result { get; set; } = BoxResult.Cancel;
+        public CloseAllVD()
         {
             InitializeComponent();
+            //DataContext ??= new CloseAllVM(null);
+            //if (DataContext is CloseAllVM vm)
+            //{
+            //    vm.CloseRequested += OnCloseRequested;
+            //}
             this.Owner = App.Current.MainWindow;
             SourceInitialized += (o, e) =>
             {
@@ -87,21 +81,9 @@ namespace HorizontDrilling.Views
             };
         }
 
-        private void btNoSave_Click(object sender, RoutedEventArgs e)
+        private void OnCloseRequested(bool? result)
         {
-            Result = BoxResult.No;
-            Close();
-        }
-
-        private void btSave_Click(object sender, RoutedEventArgs e)
-        {
-            Result = BoxResult.Yes;
-            this.DialogResult = true;
-            Close();
-        }
-
-        private void btCancel_Click(object sender, RoutedEventArgs e)
-        {
+            DialogResult = result;
             Close();
         }
     }

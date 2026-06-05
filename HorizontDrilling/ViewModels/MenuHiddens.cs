@@ -1,10 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using Core;
-using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 
 namespace HorizontDrilling.ViewModels
@@ -23,8 +19,12 @@ namespace HorizontDrilling.ViewModels
             Header = Properties.Resources.m_Hidden;
             ContentID = RootMenusID.NHidden;
 
-            DockManagerVM.FormVisibleChanged += s => IsEnable = DockManagerVM.Hiddens.Count() > 0;
-            DockManagerVM.FormsCleared += (d,e) => IsEnable = false; 
+            VMBaseForm.OnVisibleRequest += f => IsEnable = HasHiddenForms();
+            RootDockManagerVM.FormsCleared += (d, e) => IsEnable = false;
+            RootDockManagerVM.FormsLoaded +=(d, e) => IsEnable = HasHiddenForms(); 
+
+
+            IsEnable = HasHiddenForms();
 
             Items.Add(
                         new MenuHidden
@@ -33,8 +33,12 @@ namespace HorizontDrilling.ViewModels
                             Priority = 0,
                             Command = new RelayCommand(() =>
                             {
-                                for (int i = 2; i < Instance!.Items.Count; i++)
-                                    (Instance.Items[i] as CommandMenuItemVM)?.Command?.Execute(null);
+                                foreach (var form in RootDockManagerVM.Current?.Hiddens.ToArray() ?? [])
+                                {
+                                    form.IsVisible = true;
+                                }
+
+                                IsEnable = HasHiddenForms();
                             })
                         });
             Items.Add(  new Separator { Priority = 0 });
@@ -43,7 +47,10 @@ namespace HorizontDrilling.ViewModels
             {
                 while (Instance!.Items.Count > 2) Instance.Items.RemoveAt(Instance.Items.Count - 1);
 
-                foreach (var a in DockManagerVM.Hiddens)
+                var hiddenForms = RootDockManagerVM.Current?.Hiddens.ToArray() ?? [];
+                IsEnable = hiddenForms.Length > 0;
+
+                foreach (var a in hiddenForms)
                 {
                     Instance.Items.Add(new MenuHidden
                     {
@@ -54,5 +61,7 @@ namespace HorizontDrilling.ViewModels
                 }
             };
         }
+        private static bool HasHiddenForms() =>
+            RootDockManagerVM.Current?.Hiddens.Any() == true;
     }
 }

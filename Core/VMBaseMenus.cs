@@ -223,114 +223,103 @@ namespace Core
     /// <summary>
     /// 
     /// </summary>
-    internal class ClosedFileItem : CommandMenuItemVM
-    {
-        internal ClosedFileItem(Action<ClosedFileItem> ToOwner, int idx, string fileName) : base()
-        {
-            ContentID = fileName;
-            string name = Path.GetFileName(fileName) ?? string.Empty;
-            string path = Path.GetDirectoryName(fileName) ?? string.Empty;
-            Header = $"{idx}. {name} ({path})";
-            Command = new RelayCommand(() => ToOwner(this));
-        }
-    }
-    public class OpenClosedFileException : Exception { };
-    public abstract class LastClosedFilesVM : MenuItemVM
-    {   // ложный подход т.к. время жизни меню безконечно и обработчики могут обнулиться
-        /// <summary>
-        /// событие для открытия файла из истории
-        /// </summary>
-        //public event EventHandler<OpenClosedFileEventArg>? AfterOpenClosedFileEvent;
-        /// <summary>
-        /// событие для сохранения файла или отмены открытия файла из истории (исключением)
-        /// </summary>
-        //public event EventHandler<OpenClosedFileEventArg>? BeforeOpenClosedFileEvent;
+    //public class OpenClosedFileException : Exception { };
+    //public abstract class LastClosedFilesVM : MenuItemVM
+    //{   // ложный подход т.к. время жизни меню безконечно и обработчики могут обнулиться
+    //    /// <summary>
+    //    /// событие для открытия файла из истории
+    //    /// </summary>
+    //    //public event EventHandler<OpenClosedFileEventArg>? AfterOpenClosedFileEvent;
+    //    /// <summary>
+    //    /// событие для сохранения файла или отмены открытия файла из истории (исключением)
+    //    /// </summary>
+    //    //public event EventHandler<OpenClosedFileEventArg>? BeforeOpenClosedFileEvent;
        
-        protected abstract StringCollection lastClosedFiles { get; }
-        protected abstract void SaveClosedFiles();
-        /// <summary>
-        /// при удалении пользователем документа
-        /// </summary>
-        bool ContainsAndRemove(string file)
-        {
-            var f = Path.GetFullPath(file);
-            foreach (var item in lastClosedFiles)
-            {
-                if (item!.IsSameFiles(f))
-                {
-                    lastClosedFiles.Remove(item);
-                    return true;
-                }
-            }
-            return false;
-        }
+    //    protected abstract StringCollection lastClosedFiles { get; }
+    //    protected abstract void SaveClosedFiles();
+    //    /// <summary>
+    //    /// при удалении пользователем документа
+    //    /// </summary>
+    //    bool ContainsAndRemove(string file)
+    //    {
+    //        var f = Path.GetFullPath(file);
+    //        foreach (var item in lastClosedFiles)
+    //        {
+    //            if (item!.IsSameFiles(f))
+    //            {
+    //                lastClosedFiles.Remove(item);
+    //                return true;
+    //            }
+    //        }
+    //        return false;
+    //    }
 
-        public void UserCloseFile(string file)
-        {
-            if (string.IsNullOrEmpty(file)) return;
-            ContainsAndRemove(file); 
-            lastClosedFiles.Insert(0, file);
-            while (lastClosedFiles.Count > 10) lastClosedFiles.RemoveAt(lastClosedFiles.Count - 1);
-            SaveClosedFiles();
-            UpdateSubMenus();
-        }
-        /// <summary>
-        /// при открытии пользователем документа
-        /// </summary>
-        public void UserOpenFile(string file)
-        {
-            if (ContainsAndRemove(file))
-            {                
-                SaveClosedFiles();
-                UpdateSubMenus();
-            }
-        }
-        /// <summary>
-        /// пользователь открывает файл из истории
-        /// </summary>
-        /// <param name="item"></param>         
-        private void OnClickItem(ClosedFileItem item)
-        {
-            try
-            {
-                BeforeOpenClosedFileEvent(item.ContentID!); 
-            }
-            catch (OpenClosedFileException)
-            {
-                return;
-            }
-            UserOpenFile(item.ContentID!);
-            AfterOpenClosedFileEvent(item.ContentID!);
-        }
-        protected abstract void BeforeOpenClosedFileEvent(string file);
-        protected abstract void AfterOpenClosedFileEvent(string file);
-        protected virtual void CheckEnable()
-        {
-            IsEnable = Items.Count > 0;
-        }
-        protected void UpdateSubMenus()
-        {
-            if (lastClosedFiles == null)
-            {
-                IsEnable = false;
-                return;
-            }
-            bool needSave = false;
-            for (int i = lastClosedFiles.Count - 1; i >= 0; i--)
-            {
-                if (File.Exists(lastClosedFiles[i])) continue;
-                lastClosedFiles.RemoveAt(i);
-                needSave = true;
-            }
-            if (needSave) SaveClosedFiles();
-            Items.Clear();
-            for (int i = 0; i < lastClosedFiles.Count; i++)
-            {
-                Items.Add(new ClosedFileItem(OnClickItem, i + 1, lastClosedFiles[i]!));
-            }
-            CheckEnable();
-        }
-    }
+    //    public void UserCloseFile(string? file)
+    //    {
+    //        if (string.IsNullOrEmpty(file)) return;
+    //        ContainsAndRemove(file); 
+    //        lastClosedFiles.Insert(0, file);
+    //        while (lastClosedFiles.Count > 10) lastClosedFiles.RemoveAt(lastClosedFiles.Count - 1);
+    //        SaveClosedFiles();
+    //        UpdateSubMenus();
+    //    }
+    //    /// <summary>
+    //    /// при открытии пользователем документа
+    //    /// </summary>
+    //    public void UserOpenFile(string file)
+    //    {
+    //        if (ContainsAndRemove(file))
+    //        {                
+    //            SaveClosedFiles();
+    //            UpdateSubMenus();
+    //        }
+    //    }
+    //    /// <summary>
+    //    /// пользователь открывает файл из истории
+    //    /// </summary>
+    //    /// <param name="item"></param>         
+    //    private void OnClickItem(ClosedFileItem item)
+    //    {
+    //        try
+    //        {
+    //            BeforeOpenClosedFileEvent(item.ContentID!); 
+    //        }
+    //        catch (OpenClosedFileException)
+    //        {
+    //            return;
+    //        }
+    //        UserOpenFile(item.ContentID!);
+    //        AfterOpenClosedFileEvent(item.ContentID!);
+    //    }
+    //    protected abstract void BeforeOpenClosedFileEvent(string file);
+    //    protected abstract void AfterOpenClosedFileEvent(string file);
+    //    protected virtual void CheckEnable()
+    //    {
+    //        IsEnable = Items.Count > 0;
+    //    }
+    //    protected void UpdateSubMenus()
+    //    {
+    //        if (lastClosedFiles == null)
+    //        {
+    //            IsEnable = false;
+    //            return;
+    //        }
+    //        bool needSave = false;
+    //        for (int i = lastClosedFiles.Count - 1; i >= 0; i--)
+    //        {
+    //            if (File.Exists(lastClosedFiles[i])) continue;
+    //            lastClosedFiles.RemoveAt(i);
+    //            needSave = true;
+    //        }
+    //        if (needSave) SaveClosedFiles();
+    //        Items.Clear();
+    //        for (int i = 0; i < lastClosedFiles.Count; i++)
+    //        {
+    //            Items.Add(new ClosedFileItem(OnClickItem, i + 1, lastClosedFiles[i]!));
+    //        }
+    //        CheckEnable();
+    //    }
+    //}
 
     //public abstract class MenuFileVM : MenuItemVM
     //{

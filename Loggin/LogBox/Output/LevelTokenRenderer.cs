@@ -25,8 +25,8 @@ namespace Serilog.Sinks.RichTextBox.Output
 {
     internal class LevelTokenRenderer : OutputTemplateTokenRenderer
     {
-        private readonly RichTextBoxTheme _theme;
-        private readonly PropertyToken _levelToken;
+        private readonly RichTextBoxTheme _theme =null!;
+        private readonly PropertyToken _levelToken = null!;
 
         private static readonly Dictionary<LogEventLevel, RichTextBoxThemeStyle> Levels = new Dictionary<LogEventLevel, RichTextBoxThemeStyle>
         {
@@ -51,7 +51,7 @@ namespace Serilog.Sinks.RichTextBox.Output
 
         public override void Render(LogEvent logEvent, TextWriter output)
         {
-            var moniker = LevelOutputFormat.GetLevelMoniker(logEvent.Level, _levelToken.Format);
+            var moniker = LevelOutputFormat.GetLevelMoniker(logEvent.Level, _levelToken.Format!);
             if (!Levels.TryGetValue(logEvent.Level, out var levelStyle))
             {
                 levelStyle = RichTextBoxThemeStyle.Invalid;

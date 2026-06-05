@@ -7,7 +7,7 @@ namespace Global
     public enum AdvancedRegs
     {
         Not,
-        Form
+        Form,
     }
     [AttributeUsage(AttributeTargets.Class)]
     public class RegServiceAttribute : Attribute
@@ -24,6 +24,10 @@ namespace Global
 
         public static Action<IConfiguration, IServiceCollection, Type, RegServiceAttribute>? RegisterForm { get; set; } = null;
     }
+    public class RegDialogAttribute : RegServiceAttribute
+    {
+        public RegDialogAttribute(Type vm) : base(vm, false, AdvancedRegs.Not) {}
+    }
 
     public abstract class AbstractServiceRegister
     {
@@ -39,7 +43,7 @@ namespace Global
                 {
                     if (attr.Advanced == AdvancedRegs.Form)
                     {
-                        if (RegServiceAttribute.RegisterForm == null) throw new ArgumentNullException(nameof(RegServiceAttribute.RegisterForm)); 
+                        if (RegServiceAttribute.RegisterForm == null) throw new ArgumentNullException(nameof(RegServiceAttribute.RegisterForm));
                         RegServiceAttribute.RegisterForm(context, services, type, attr);
                     }
                     else

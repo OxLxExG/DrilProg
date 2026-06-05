@@ -16,11 +16,11 @@
                   IsExpanded="{Binding IsSettingsExpanded}">
         <StackPanel Orientation="Vertical"
                     Visibility="{Binding FileNotFound, Converter={StaticResource BoolToVisibilityConverterKey},ConverterParameter=invers}">
-                <CheckBox IsChecked="{Binding IsDirty}"
+                <CheckBox IsChecked="{Binding Model.IsDirty}"
                           Content="Drity" />
-                <CheckBox IsChecked="{Binding IsVMDirty}"
+                <CheckBox IsChecked="{Binding IsDirty}"
                           Content="VmDrity" />
-                <CheckBox IsChecked="{Binding IsActive}"
+                <CheckBox IsChecked="{Binding IsSelected}"
                           Content="Active" />
                 <CheckBox IsChecked="{Binding FileNotFound}"
                       IsEnabled="False"

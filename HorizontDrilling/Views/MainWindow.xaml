@@ -58,12 +58,12 @@
                     <TextBlock Text="{Binding Title}"  Margin="2"/>
                 </StackPanel>
             </DataTemplate>
-            <vm:RootFileDocumentVMtoStringConverter x:Key="RootFileDocumentVMtoStringConverterKey" />
+            <vm:RootFileReferenceToStringConverter x:Key="RootFileReferenceToStringConverterKey" />
             <local:VMtoLayoutContentConverter x:Key="VMtoLayoutContentConverterKey"/>
             <vp:LayoutInitializer x:Key="LayoutInitializerKey"/>
             <c:PanesStyleSelector x:Key="PanesStyleSelectorKey"/>
+            <c:RootDockManagerVM x:Key="DockManagerVMKey"/>
             <c:PanesTemplateSelector x:Key="PanesTemplateSelectorKey"/>
-            <c:DockManagerVM x:Key="DockManagerVMKey"/>
             <c:MenuTemplateSelector x:Key="MenuTemplateSelectorVMKey"/>
             <c:ToolTemplateSelector x:Key="ToolTemplateSelectorVMKey"/>
             <!--<c:ItemContainerStyleSelectorVM x:Key="ItemContainerStyleSelectorVMKey"/>-->
@@ -189,41 +189,11 @@
                           DocumentsSource="{Binding Docs}"                          
                           DocumentHeaderTemplate="{StaticResource LayoutDocumentHeaderKey}"
                           DocumentTitleTemplate="{StaticResource LayoutDocumentHeaderKey}"
-                          DataContext="{StaticResource DockManagerVMKey}"
+                          DataContext="{Binding Path=(c:RootDockManagerVM.Current)}"
                           LayoutUpdateStrategy="{StaticResource LayoutInitializerKey}"
                           LayoutItemTemplateSelector="{StaticResource PanesTemplateSelectorKey}"
                           LayoutItemContainerStyleSelector="{StaticResource PanesStyleSelectorKey}"
                           AllowMixedOrientation="True">
-            <!--<a:DockingManager.DataContext>
-                <vm:DockManagerVM/>
-            </a:DockingManager.DataContext>            
-            <a:DockingManager.LayoutItemTemplateSelector>
-                <vp:PanesTemplateSelector/>
-            </a:DockingManager.LayoutItemTemplateSelector>            
-            <a:DockingManager.LayoutItemContainerStyleSelector>
-                <vp:PanesStyleSelector/>
-            </a:DockingManager.LayoutItemContainerStyleSelector>            
-            <a:DockingManager.LayoutUpdateStrategy>
-                <vp:LayoutInitializer/>
-            </a:DockingManager.LayoutUpdateStrategy>-->
-            
-            <!--<a:DockingManager.AnchorableContextMenu>
-                <ContextMenu>
-                    <ContextMenu.ItemsSource>
-                        <CompositeCollection>
-                            <CollectionContainer Collection="{StaticResource m1}"/>
-                            <c:PrioritySeparator Priority="20"/>
-                            <CollectionContainer Collection="{StaticResource m2}"/>
-                        </CompositeCollection>
-                    </ContextMenu.ItemsSource>
-                </ContextMenu>
-            </a:DockingManager.AnchorableContextMenu>-->
-
-            <!--AutoWindowSizeWhenOpened="True">
-            AutoWindowSizeWhenOpened="True"
-            IsVirtualizingAnchorable="True"
-            IsVirtualizingDocument="True">-->
-
             <a:LayoutRoot x:Name="layRoot">
                 <a:LayoutPanel x:Name="layRootPanel">
                     <a:LayoutDocumentPane x:Name="layRootDock"/>
@@ -233,7 +203,7 @@
         </a:DockingManager>
 
         <StatusBar Name="sb" Grid.Row="1" VerticalAlignment="Bottom">
-            <StatusBarItem>
+            <!--<StatusBarItem>
                 <TextBlock><Run Text="Downloading File"/></TextBlock>
             </StatusBarItem>
             <StatusBarItem>
@@ -250,10 +220,21 @@
                         </EventTrigger>
                     </ProgressBar.Triggers>
                 </ProgressBar>
-            </StatusBarItem>
+            </StatusBarItem>-->
             <Separator Width="1"/>
             <StatusBarItem>
-                <TextBlock Text="{Binding Path=RootDocInstance, Converter={StaticResource RootFileDocumentVMtoStringConverterKey}}" />
+                <TextBlock>
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource RootFileReferenceToStringConverterKey}">
+                            <!-- Первый параметр: ссылка на сам Root -->
+                            <Binding Path="(c:FileReferenceFactory.Root)" />
+                            <!-- Второй параметр: путь к свойству IsDirty -->
+                            <!-- WPF умеет подписываться на цепочки свойств, если они реализуют INotifyPropertyChanged -->
+                            <Binding Path="(c:FileReferenceFactory.Root).Model.IsDirty" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+                <!--<TextBlock Text="{Binding Path= (c:FileReferenceFactory.Root), Converter={StaticResource RootFileReferenceToStringConverterKey}}" />-->
                 <!--<Run Text="Online" />-->
             </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right">

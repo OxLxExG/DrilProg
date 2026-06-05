@@ -69,12 +69,12 @@ namespace Serilog.Sinks.RichTextBox.Output
 
             if (_token.Alignment is null || !_theme.CanBuffer)
             {
-                _valueFormatter.Format(value, output, null);
+                _valueFormatter.Format(value, output, null!);
                 return;
             }
 
             var buffer = new StringWriter(new StringBuilder(value.Properties.Count * 16));
-            var invisible = _valueFormatter.Format(value, buffer, null);
+            var invisible = _valueFormatter.Format(value, buffer, null!);
             var str = buffer.ToString();
 
             Padding.Apply(output, str, _token.Alignment.Value.Widen(invisible));

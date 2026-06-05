@@ -87,7 +87,7 @@ namespace Serilog.Sinks.RichTextBox.Rendering
 
             if (!pt.Alignment.HasValue)
             {
-                return RenderValue(_theme, _valueFormatter, propertyValue, output, pt.Format);
+                return RenderValue(_theme, _valueFormatter, propertyValue, output, pt.Format!);
             }
 
             var valueOutput = new StringWriter();
@@ -97,7 +97,7 @@ namespace Serilog.Sinks.RichTextBox.Rendering
                 return RenderAlignedPropertyTokenUnbuffered(pt, output, propertyValue);
             }
 
-            var invisibleCount = RenderValue(_theme, _valueFormatter, propertyValue, valueOutput, pt.Format);
+            var invisibleCount = RenderValue(_theme, _valueFormatter, propertyValue, valueOutput, pt.Format!);
 
             var value = valueOutput.ToString();
 
@@ -116,27 +116,27 @@ namespace Serilog.Sinks.RichTextBox.Rendering
         private int RenderAlignedPropertyTokenUnbuffered(PropertyToken pt, TextWriter output, LogEventPropertyValue propertyValue)
         {
             var valueOutput = new StringWriter();
-            RenderValue(_noTheme, _unthemedValueFormatter, propertyValue, valueOutput, pt.Format);
+            RenderValue(_noTheme, _unthemedValueFormatter, propertyValue, valueOutput, pt.Format!);
 
             var valueLength = valueOutput.ToString().Length;
 
             // ReSharper disable once PossibleInvalidOperationException
-            if (valueLength >= pt.Alignment.Value.Width)
+            if (pt.Alignment != null && valueLength >= pt.Alignment.Value.Width)
             {
-                return RenderValue(_theme, _valueFormatter, propertyValue, output, pt.Format);
+                return RenderValue(_theme, _valueFormatter, propertyValue, output, pt.Format!);
             }
 
-            if (pt.Alignment.Value.Direction == AlignmentDirection.Left)
+            if (pt.Alignment != null && pt.Alignment.Value.Direction == AlignmentDirection.Left)
             {
-                var invisible = RenderValue(_theme, _valueFormatter, propertyValue, output, pt.Format);
+                var invisible = RenderValue(_theme, _valueFormatter, propertyValue, output, pt.Format!);
                 Padding.Apply(output, string.Empty, pt.Alignment.Value.Widen(-valueLength));
 
                 return invisible;
             }
 
-            Padding.Apply(output, string.Empty, pt.Alignment.Value.Widen(-valueLength));
+            if (pt.Alignment != null) Padding.Apply(output, string.Empty, pt.Alignment.Value.Widen(-valueLength));
 
-            return RenderValue(_theme, _valueFormatter, propertyValue, output, pt.Format);
+            return RenderValue(_theme, _valueFormatter, propertyValue, output, pt.Format!);
         }
 
         private int RenderValue(RichTextBoxTheme theme, ThemedValueFormatter valueFormatter, LogEventPropertyValue propertyValue, TextWriter output, string format)
@@ -146,7 +146,7 @@ namespace Serilog.Sinks.RichTextBox.Rendering
                 var count = 0;
                 using (theme.Apply(output, RichTextBoxThemeStyle.String, ref count))
                 {
-                    var text = SpecialCharsEscaping.Apply(sv.Value.ToString(), ref count);
+                    var text = SpecialCharsEscaping.Apply(sv.Value.ToString()!, ref count);
                     output.Write(text);
                 }
 

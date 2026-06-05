@@ -16,16 +16,27 @@ using System.Xml.Serialization;
 
 namespace HorizontDrilling.ViewModels
 {
+    using HorizontDrilling.Models;
     using HorizontDrilling.Properties;
     using Microsoft.Extensions.DependencyInjection;
 
     public class TelesysVM : DeviceVM
     {
-        public TelesysVM()
+        public TelesysVM(): base()
+        {
+            InitializeDynamicItems();
+        }
+        public TelesysVM(Device d): base(d) 
+        {
+            InitializeDynamicItems();
+        } 
+
+        private void InitializeDynamicItems()
         {
             DynAdapter.OnActivateDynItems += ActivateDynItems;
             DynAdapter.OnDeActivateDynItems += DeActivateDynItems;
         }
+
         //protected override void Remove()
         //{
         //    base.Remove();
@@ -110,8 +121,13 @@ namespace HorizontDrilling.ViewModels
         // данные для телесистемы
         protected static void InvokeUSODataEvent(BaseBusUSOVM sender, int data) => sender.OnUSODataEvent?.Invoke(sender, data);
 
+        public override bool CanAccept(DeviceVM device)
+        {
+            return device is TelesysVM;
+        }
+
         /// интевфейс для управления УСО телесистемой 
-         
+
         /// АРУ
         /// нериализованно
         //[XmlIgnore] public float AruGain { get; set; }
@@ -302,8 +318,13 @@ namespace HorizontDrilling.ViewModels
         [XmlIgnore] public ICommand OscCommand { get; init; } 
         void DoOscCommand()
         {
-           var f = DockManagerVM.AddOrGetandShow($"{nameof(OscUSO32VM)}@{ContentID!}", FormAddedFrom.User);            
-           GetRoot()?.AddChildForm(f);
+           var f = RootDockManagerVM.Current?.AddOrGet($"{nameof(OscUSO32VM)}@{ModelId.ToString("D")!}");
+            
+           if (f != null)
+           {
+               f.IsVisible = true;
+               f.Focus();
+           }
         }
         #endregion
 
@@ -313,7 +334,7 @@ namespace HorizontDrilling.ViewModels
         }
         public BusUSO32VM()
         {
-            ContentID = Guid.NewGuid().ToString("D");
+            //ContentID = ModelId;// Guid.NewGuid().ToString("D");
             Name = NAME;
             DynAdapter.OnActivateDynItems += ActivateDynItems;
             DynAdapter.OnDeActivateDynItems += DeActivateDynItems;
@@ -538,7 +559,9 @@ namespace HorizontDrilling.ViewModels
         {
             if (!DelEnable) return;
             base.Remove();
-            DockManagerVM.Remove($"{nameof(OscUSO32VM)}@{ContentID!}");
+            var dock = RootDockManagerVM.Current;
+            var osc = dock?.Contains($"{nameof(OscUSO32VM)}@{ContentID!}");
+            if (osc != null) dock!.Remove(osc);
         }
         protected override void Dispose(bool disposing)
         {

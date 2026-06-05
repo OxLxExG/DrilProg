@@ -284,69 +284,69 @@ namespace Core
         }
     }
 
-    internal abstract class FileView : IFileDialog
-    {
-        protected readonly FileDialog fileDialog;
-        public string Title { get => fileDialog.Title; set => fileDialog.Title = value; }
-        public string InitialDirectory { get => fileDialog.InitialDirectory; set => fileDialog.InitialDirectory = value; }
-        public string Filter { get => fileDialog.Filter; set => fileDialog.Filter = value; }
-        public bool ValidateNames { get => fileDialog.ValidateNames; set => fileDialog.ValidateNames = value; }
-        public IList<object> CustomPlaces
-        {
-            get => (IList<object>)fileDialog.CustomPlaces;
-            set => fileDialog.CustomPlaces = Array.ConvertAll(value.ToArray(), (o) =>
-                                {
-                                    if (o is string s) return new FileDialogCustomPlace(s);
-                                    else if (o is Guid g) return new FileDialogCustomPlace(g);
-                                    else return new FileDialogCustomPlace("no name");
-                                });
-        }
-        public bool CheckPathExists { get => fileDialog.CheckPathExists; set => fileDialog.CheckPathExists = value; }
-        public bool CheckFileExists { get => fileDialog.CheckFileExists; set => fileDialog.CheckFileExists = value; }
-        public bool AddExtension { get => fileDialog.AddExtension; set => fileDialog.AddExtension = value; }
-        public string DefaultExt { get => fileDialog.DefaultExt; set => fileDialog.DefaultExt = value; }
-        public string[] FileNames => fileDialog.FileNames;
-        public string FileName { get => fileDialog.FileName; set => fileDialog.FileName = value; }
-        internal FileView(FileDialog fileDialog)
-        {
-            this.fileDialog = fileDialog;
-        }
-        public bool ShowDialog()
-        {
-            var r = fileDialog.ShowDialog();
-            return r ?? false;
-        }
-        public bool ShowDialog(Action<string> res)
-        {
-            bool r = fileDialog.ShowDialog() ?? false;
-            if (r) res(fileDialog.FileName);
-            return r;
-        }
-    }
-    [RegService(typeof(IFileOpenDialog),IsSingle:false)]
-    internal sealed class FileOpenView : FileView, IFileOpenDialog
-    {
-        private OpenFileDialog fd => (OpenFileDialog) fileDialog;
-        public FileOpenView() : base(new OpenFileDialog()) {}
-        public bool ReadOnlyChecked { get => fd.ReadOnlyChecked; set => fd.ReadOnlyChecked = value; }
-        public bool ShowReadOnly { get => fd.ShowReadOnly; set => fd.ShowReadOnly = value; }
-    }
-    [RegService(typeof(IFileSaveDialog), IsSingle: false)]
-    internal sealed class FileSaveView : FileView, IFileSaveDialog
-    {
-        private SaveFileDialog fs => (SaveFileDialog) fileDialog;
-        public FileSaveView() : base(new SaveFileDialog()) { }
-        public bool CreatePrompt { get => fs.CreatePrompt; set => fs.CreatePrompt = value; }
-        public bool OverwritePrompt { get => fs.OverwritePrompt; set => fs.OverwritePrompt = value; }
-    }
-    [RegService(typeof(IMessageBox), IsSingle: false)]
-    internal sealed class MsgBox : IMessageBox
-    {
-        public BoxResult Show(string messageBoxText, string caption, BoxButton button, BoxImage icon, BoxResult defaultResult = BoxResult.None, BoxOptions options = BoxOptions.None)
-        {
-            return (BoxResult)MessageBox.Show(messageBoxText, caption, (MessageBoxButton)button, (MessageBoxImage)icon, (MessageBoxResult)defaultResult, (MessageBoxOptions)options);
-        }
-    }
+    //internal abstract class FileView : IFileDialog
+    //{
+    //    protected readonly FileDialog fileDialog;
+    //    public string Title { get => fileDialog.Title; set => fileDialog.Title = value; }
+    //    public string InitialDirectory { get => fileDialog.InitialDirectory; set => fileDialog.InitialDirectory = value; }
+    //    public string Filter { get => fileDialog.Filter; set => fileDialog.Filter = value; }
+    //    public bool ValidateNames { get => fileDialog.ValidateNames; set => fileDialog.ValidateNames = value; }
+    //    public IList<object> CustomPlaces
+    //    {
+    //        get => (IList<object>)fileDialog.CustomPlaces;
+    //        set => fileDialog.CustomPlaces = Array.ConvertAll(value.ToArray(), (o) =>
+    //                            {
+    //                                if (o is string s) return new FileDialogCustomPlace(s);
+    //                                else if (o is Guid g) return new FileDialogCustomPlace(g);
+    //                                else return new FileDialogCustomPlace("no name");
+    //                            });
+    //    }
+    //    public bool CheckPathExists { get => fileDialog.CheckPathExists; set => fileDialog.CheckPathExists = value; }
+    //    public bool CheckFileExists { get => fileDialog.CheckFileExists; set => fileDialog.CheckFileExists = value; }
+    //    public bool AddExtension { get => fileDialog.AddExtension; set => fileDialog.AddExtension = value; }
+    //    public string DefaultExt { get => fileDialog.DefaultExt; set => fileDialog.DefaultExt = value; }
+    //    public string[] FileNames => fileDialog.FileNames;
+    //    public string FileName { get => fileDialog.FileName; set => fileDialog.FileName = value; }
+    //    internal FileView(FileDialog fileDialog)
+    //    {
+    //        this.fileDialog = fileDialog;
+    //    }
+    //    public bool ShowDialog()
+    //    {
+    //        var r = fileDialog.ShowDialog();
+    //        return r ?? false;
+    //    }
+    //    public bool ShowDialog(Action<string> res)
+    //    {
+    //        bool r = fileDialog.ShowDialog() ?? false;
+    //        if (r) res(fileDialog.FileName);
+    //        return r;
+    //    }
+    //}
+    //[RegService(typeof(IFileOpenDialog),IsSingle:false)]
+    //internal sealed class FileOpenView : FileView, IFileOpenDialog
+    //{
+    //    private OpenFileDialog fd => (OpenFileDialog) fileDialog;
+    //    public FileOpenView() : base(new OpenFileDialog()) {}
+    //    public bool ReadOnlyChecked { get => fd.ReadOnlyChecked; set => fd.ReadOnlyChecked = value; }
+    //    public bool ShowReadOnly { get => fd.ShowReadOnly; set => fd.ShowReadOnly = value; }
+    //}
+    //[RegService(typeof(IFileSaveDialog), IsSingle: false)]
+    //internal sealed class FileSaveView : FileView, IFileSaveDialog
+    //{
+    //    private SaveFileDialog fs => (SaveFileDialog) fileDialog;
+    //    public FileSaveView() : base(new SaveFileDialog()) { }
+    //    public bool CreatePrompt { get => fs.CreatePrompt; set => fs.CreatePrompt = value; }
+    //    public bool OverwritePrompt { get => fs.OverwritePrompt; set => fs.OverwritePrompt = value; }
+    //}
+    //[RegService(typeof(IMessageBox), IsSingle: false)]
+    //internal sealed class MsgBox : IMessageBox
+    //{
+    //    public BoxResult Show(string messageBoxText, string caption, BoxButton button, BoxImage icon, BoxResult defaultResult = BoxResult.None, BoxOptions options = BoxOptions.None)
+    //    {
+    //        return (BoxResult)MessageBox.Show(messageBoxText, caption, (MessageBoxButton)button, (MessageBoxImage)icon, (MessageBoxResult)defaultResult, (MessageBoxOptions)options);
+    //    }
+    //}
     //public abstract class FileMenuItemView : MenuItem
     //{
     //    public FileDialog? FileDialog { get; set; }

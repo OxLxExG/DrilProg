@@ -1,94 +1,74 @@
-﻿using Core;
+﻿using CommunityToolkit.Mvvm.Input;
+using Core;
 using Global;
 using HorizontDrilling.Models;
 using System;
 using System.Collections.Specialized;
+using System.IO;
 using System.Threading.Tasks;
 
 namespace HorizontDrilling.ViewModels
 {
     using static HorizontDrilling.Models.MMenus;
 
-    internal abstract class LastSettingsMenuVM : LastClosedFilesVM
+    internal class ClosedFileItem : CommandMenuItemVM
     {
-        public LastSettingsMenuVM(rootMenu m)
+        internal ClosedFileItem(Action<ClosedFileItem> ToOwner, int idx, string fileName) : base()
+        {
+            ContentID = fileName;
+            string name = Path.GetFileName(fileName) ?? string.Empty;
+            string path = Path.GetDirectoryName(fileName) ?? string.Empty;
+            Header = $"{idx}. {name} ({path})";
+            Command = new RelayCommand(() => ToOwner(this));
+        }
+    }
+
+    internal abstract class LastRootMenuVM : MenuItemVM
+    {
+        protected readonly Func<StringCollection> _itemsProvider;
+        public LastRootMenuVM(rootMenu m, Func<StringCollection> itemsProvider) 
         {
             ContentID = m.ContentID;
             Header = m.Header;
             Priority = m.Priority;
-            Task.Run(UpdateSubMenus);
-        }        
-    }
-    internal abstract class LastRootMenuVM : LastSettingsMenuVM
-    {
-        public LastRootMenuVM(rootMenu m) : base(m) { }
-        protected override void BeforeOpenClosedFileEvent(string file)
-        {
-            ProjectFile.CloseRoot(true);
+            _itemsProvider = itemsProvider;
+            ProjectWorkspaceSettings.StaticPropertyChanged += (o, e) =>
+            {
+                if (e.PropertyName == nameof(ProjectWorkspaceSettings.LastClosedProjects) ||
+                    e.PropertyName == nameof(ProjectWorkspaceSettings.LastClosedFiles))
+                {
+                    CheckEnableAndUpdateSubMenus();
+                }
+            };             
+            CheckEnableAndUpdateSubMenus();
         }
-        protected override void AfterOpenClosedFileEvent(string file)
+        private void CheckEnableAndUpdateSubMenus()
         {
-            ProjectFile.CreateOldProject(file);
+            IsEnable = _itemsProvider().Count > 0;
+            Items.Clear();
+            int idx = 1;
+            foreach (string? file in _itemsProvider())
+            {
+                Items.Add(new ClosedFileItem(ToOwner, idx, file!));
+                idx++;
+            }
         }
-        protected override void SaveClosedFiles() => Properties.Settings.Default.Save();
+        private void ToOwner(ClosedFileItem item)
+        {
+            ProjectRootService.CloseRoot();
+            ProjectRootService.OpenRoot(item.ContentID!);
+            MenuVM.UpdateAddProjectEnable();
+        }
     }
 
     [RegService(null)]
     internal class LastGroupMenuVM : LastRootMenuVM
     {
-        public LastGroupMenuVM() : base(LastVisitGroups) { }
-        protected override StringCollection lastClosedFiles { get => Properties.Settings.Default.ClosedProjectGroup; }
+        public LastGroupMenuVM() : base(LastVisitGroups, () => ProjectWorkspaceSettings.LastClosedProjects) { }
     }
-    //internal class LastSingleVisitMenuVM : LastRootMenuVM
-    //{
-    //    public LastSingleVisitMenuVM() : base(LastVisits) { }
-    //    protected override StringCollection lastClosedFiles { get => Properties.Settings.Default.ClosedProjects; }
-    //}
-    //internal class LastVisitMenuVM : LastSettingsMenuVM
-    //{
-    //    public LastVisitMenuVM() : base(LastVisits)
-    //    {
-    //        RootFileDocumentVM.StaticPropertyChanged += (o, e) => CheckEnable();
-    //    }
-    //    protected override void CheckEnable()
-    //    {
-    //        IsEnable = Items.Count > 0 && RootFileDocumentVM.Instance != null;
-    //    }
-    //    protected override StringCollection lastClosedFiles 
-    //    {
-    //        get 
-    //        { 
-    //            //if (RootFileDocumentVM.Instance is VisitsGroupVM pgi)
-    //            //{
-    //            //    return pgi.LastClosedVisits;
-    //            //}
-    //            return null!;
-    //        } 
-    //    }
-    //    protected override void AfterOpenClosedFileEvent(string file)
-    //    {
-    //        //VisitsGroupVM.AddVisit(file);
-    //    }
-    //    protected override void BeforeOpenClosedFileEvent(string file) { }
-    //    protected override void SaveClosedFiles()
-    //    {
-    //       RootFileDocumentVM.SetDrity(); 
-    //    }
-    //}
     [RegService(null)]
-    internal class LastFileMenuVM : LastSettingsMenuVM
+    internal class LastFileMenuVM : LastRootMenuVM
     {
-        public LastFileMenuVM() : base(LastFiles) { }
-        protected override StringCollection lastClosedFiles { get => Properties.Settings.Default.ClosedFiles; }
-        protected override void BeforeOpenClosedFileEvent(string file)
-        {
-            throw new NotImplementedException();
-        }
-        protected override void AfterOpenClosedFileEvent(string file)
-        {
-            throw new NotImplementedException();
-        }
-        protected override void SaveClosedFiles() => Properties.Settings.Default.Save();
+        public LastFileMenuVM() : base(LastFiles, () => ProjectWorkspaceSettings.LastClosedFiles) { }
     }
-
 }

@@ -16,19 +16,13 @@ namespace WpfDialogs
         {
             if (_menuCreate == null)
             {
-                _menuCreate = new CommandMenuItemVM();
-                _menuCreate.ContentID = "globalDocRoot";
-                _menuCreate.Header = "BLA 0";
-                _menuCreate.Priority = 2000;
-                _menuCreate.Command = new RelayCommand(() => DockManagerVM.AddOrGetandShow(nameof(ToolVM), FormAddedFrom.User
-            //                {
-            //VMBaseForms.CreateAndShow(nameof(ToolVM), () => new ToolVM 
-            //{ 
-            //    Title = "bla0", 
-            //    ContentID = nameof(ToolVM) 
-            //});
-            //    }
-            ));      
+                _menuCreate = new CommandMenuItemVM
+                {
+                    ContentID = "globalDocRoot",
+                    Header = "BLA 0",
+                    Priority = 2000,
+                    Command = new RelayCommand(() => RootDockManagerVM.Current?.AddOrGet(nameof(ToolVM))?.Focus())
+                };
             }
             InitializeComponent();
         }

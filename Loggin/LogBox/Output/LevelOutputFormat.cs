@@ -57,11 +57,11 @@ namespace Serilog.Sinks.RichTextBox.Output
             new[] { "F", "FA", "FTL", "FATL" },
         };
 
-        public static string GetLevelMoniker(LogEventLevel value, string format = null)
+        public static string GetLevelMoniker(LogEventLevel value, string format = null!)
         {
             if (format is null || format.Length != 2 && format.Length != 3)
             {
-                return Casing.Format(value.ToString(), format);
+                return Casing.Format(value.ToString(), format!);
             }
 
             // Using int.Parse() here requires allocating a string to exclude the first character prefix.

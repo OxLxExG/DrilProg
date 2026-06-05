@@ -2,7 +2,7 @@
 using Core;
 using Global;
 using Microsoft.Extensions.DependencyInjection;
-using System;
+using System.Collections.Generic;
 using System.Windows.Controls;
 
 namespace HorizontDrilling.ViewModels
@@ -12,7 +12,7 @@ namespace HorizontDrilling.ViewModels
     {
         private static void SetBinding(PriorityItemBase item)
         {
-            RootFileDocumentVM.StaticPropertyChanged += (o, e) => item.IsEnable = RootFileDocumentVM.Instance != null;
+            item.IsEnable = true;
         }
         void IMenuItemClient.AddStaticMenus(IMenuItemServer mis)
         {
@@ -68,7 +68,14 @@ namespace HorizontDrilling.ViewModels
     [RegService(null, IsSingle: false, Advanced: AdvancedRegs.Form)]
     public class ProjectsExplorerVM : ToolVM
     {
-        public static void Show() => DockManagerVM.AddOrGetandShow(nameof(ProjectsExplorerVM), FormAddedFrom.User);
+        public static void Show() => RootDockManagerVM.Current?.AddOrGet(nameof(ProjectsExplorerVM))?.Focus();
+
+        public IEnumerable<VisitVM> RootItems
+        {
+            get => RootFileRefFactory.GetRootsVisitVM(FileReferenceFactory.Root);
+        }
+
+        public void RefreshRoot() => OnPropertyChanged(nameof(RootItems));
 
         public ProjectsExplorerVM()
         {
@@ -82,7 +89,12 @@ namespace HorizontDrilling.ViewModels
             ShowStrategy = Core.ShowStrategy.Left;
             ContentID = nameof(ProjectsExplorerVM);
             ToolTip = Properties.Resources.tProjectExplorer;
-            //DynAdapter.OnActivateDynItems += ActivateDynItems;
+            FileReferenceFactory.StaticPropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(FileReferenceFactory.Root))
+                    RefreshRoot();
+            };
+           // DynAdapter.OnActivateDynItems += ActivateDynItems;
             //DynAdapter.OnDeActivateDynItems += DeActivateDynItems;
         }
 

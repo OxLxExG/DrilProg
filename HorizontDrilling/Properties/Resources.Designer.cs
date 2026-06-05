@@ -320,6 +320,15 @@ namespace HorizontDrilling.Properties {
                 return ResourceManager.GetString("lblWrnCatNotEmpty", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на This file exists.
+        /// </summary>
+        public static string lblWrnFileExists {
+            get {
+                return ResourceManager.GetString("lblWrnFileExists", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Ищет локализованную строку, похожую на Clear.

@@ -77,7 +77,7 @@ namespace Connections
 
         private int ADCIdx;
 
-        private bool Wachdog = false;
+      //  private bool Wachdog;// = false;
         private bool WachdogFlag = false;
         private Timer? timer = null;
 
@@ -86,7 +86,7 @@ namespace Connections
             if (WachdogFlag) WachdogFlag = false;
             else
             {
-                Wachdog = true;
+           //     Wachdog = true;
                 timer?.Dispose();
                 timer = null;
                 (state as AbstractConnection)?.Cancel();
@@ -108,7 +108,7 @@ namespace Connections
             Terminated = false;
             ADCIdx = -1;
             rxQ.Clear();
-            Wachdog = false;
+          //  Wachdog = false;
             WachdogFlag = false;
             timer = new Timer(OnTimer, Conn, 1000, 300);
         }

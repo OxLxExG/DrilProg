@@ -36,7 +36,7 @@ namespace HorizontDrilling.Models
 
         public static readonly rootMenu AddProject = new rootMenu(RootMenusID.NFile_Add, RootMenusID.NFile_Add_Project,
                                                                      Properties.Resources.nfile_Add_Project, 701);
-        public static readonly rootMenu AddNewProject = new rootMenu(RootMenusID.NFile_Add, RootMenusID.NFile_Add_NewProject,
+        public static readonly rootMenu AddNewVisit = new rootMenu(RootMenusID.NFile_Add, RootMenusID.NFile_Add_NewProject,
                                                                      Properties.Resources.nfile_Add_New_Project, 601);
         public static readonly rootMenu AddFile = new rootMenu(RootMenusID.NFile_Add, RootMenusID.NFile_Add_File,
                                                                      Properties.Resources.nfile_Add_File, 702);

@@ -14,38 +14,6 @@ using AdonisUI.Controls;
 
 namespace HorizontDrilling.Views
 {
-    [ValueConversion(typeof(bool), typeof(Visibility))]
-    public class BoolToVisibilityConverter : IValueConverter
-    {
-
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            if (value is bool && targetType == typeof(Visibility))
-            {
-                bool val = (bool)value;
-                if (parameter is string s)
-                {
-                    val = s == "invers" ? !val : val;
-                }
-                return val ? Visibility.Visible : Visibility.Collapsed;
-            }
-            return Visibility.Collapsed;
-        }
-
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-
-            if (value is Visibility && targetType == typeof(bool))
-            {
-                Visibility val = (Visibility)value;
-                if (val == Visibility.Visible)
-                    return true;
-                else
-                    return false;
-            }
-            throw new ArgumentException("Invalid argument/return type. Expected argument: Visibility and return type: bool");
-        }
-    }
 
     //static class IconExt
     //{
@@ -73,7 +41,7 @@ namespace HorizontDrilling.Views
     //    }
     //}
 
-    public class CreateVisitDialogVM: VMBase
+    public class CreateVisitDialogVM_old: VMBase
     {
         //public bool Group => globalSettings.Group;
 
@@ -128,7 +96,7 @@ namespace HorizontDrilling.Views
                 UpdateFullPath();
             }
         }
-        public CreateVisitDialogVM() 
+        public CreateVisitDialogVM_old() 
         {
             PropertyChanged += DoPropertyChanged;
             VisitFile = "Visit" + DateTime.Now.ToString(" dd-MM-yy");
@@ -282,7 +250,7 @@ namespace HorizontDrilling.Views
 
         private void btSave_Click(object sender, RoutedEventArgs e)
         {
-            ((CreateVisitDialogVM)DataContext).CheckNewCreatedFiles();
+            ((CreateVisitDialogVM_old)DataContext).CheckNewCreatedFiles();
             Result = BoxResult.OK;
             Close();
         }
@@ -314,22 +282,5 @@ namespace HorizontDrilling.Views
         }
     }
 
-    public class ValidateFileNameRule : ValidationRule
-    {
-        public string ErrorText { get; set; } = string.Empty ;
-
-        public override ValidationResult Validate(object value, CultureInfo cultureInfo)
-        {
-            var fn = (string) value;
-
-            var isValid = !string.IsNullOrEmpty(fn) &&
-              fn.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) < 0; 
-              //&& !File.Exists(System.IO.Path.Combine(sourceFolder, fn));
-
-              if (isValid) return new ValidationResult(true, null);
-
-              else return new ValidationResult(false, ErrorText);
-        }
-    }
 
 }

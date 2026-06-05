@@ -2,14 +2,25 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows7.0</TargetFramework>
+    <TargetFramework>net10.0-windows7.0</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
     <AnalysisLevel>latest</AnalysisLevel>
     <LangVersion>latest</LangVersion>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="ii1.cs" />
+    <Compile Remove="Models\ProjectFile.cs" />
+    <Compile Remove="Models\VisitSimple.cs" />
+    <Compile Remove="ViewModels\BusII.cs" />
+    <Compile Remove="ViewModels\VisitsGroupVM.cs" />
+    <Compile Remove="ViewModels\VisitSimpleVM.cs" />
+    <Compile Remove="Views\CreateVisitDialog_old.xaml.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Remove="appsettings.json" />
@@ -43,6 +54,7 @@
 
   <ItemGroup>
     <Page Remove="Resources\ExceptLogDictionary_old.xaml" />
+    <Page Remove="Views\CreateVisitDialog_old.xaml" />
     <Page Remove="Views\USO32\Uso32ToolBar.xaml" />
   </ItemGroup>
 
@@ -54,15 +66,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.8" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="9.0.8" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.8" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.8" />
-    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
-    <PackageReference Include="ScottPlot" Version="5.0.55" />
-    <PackageReference Include="ScottPlot.WPF" Version="5.0.55" />
-    <PackageReference Include="Serilog" Version="4.3.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="10.0.7" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.7" />
+    <PackageReference Include="ScottPlot.WPF" Version="5.1.58" />
+    <PackageReference Include="Serilog" Version="4.3.1" />
     <!--<PackageReference Include="System.Drawing.Common" Version="8.0.6" />-->
   </ItemGroup>
 

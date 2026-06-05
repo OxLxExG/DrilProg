@@ -55,7 +55,7 @@ namespace HorizontDrilling.ViewModels
                 });
             }
         }
-        private void ShowLogForm() => DockManagerVM.AddOrGetandShow(typeof(LogVM).Name, FormAddedFrom.User/*, VMBase.ServiceProvider.GetRequiredService<LogVM>*/);
+        private void ShowLogForm() => RootDockManagerVM.Current?.AddOrGet(typeof(LogVM).Name)?.Focus();
     }
     public abstract class TextLogVM : ToolVM
     {

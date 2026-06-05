@@ -20,7 +20,7 @@
     </adonisControls:AdonisWindow.Resources>
 
     <adonisControls:AdonisWindow.DataContext>
-        <local:CreateVisitDialogVM />
+        <local:CreateVisitDialogVM_old />
     </adonisControls:AdonisWindow.DataContext>
 
 

@@ -1,4 +1,4 @@
-﻿<adonisControls:AdonisWindow x:Class="HorizontDrilling.Views.FileSaveDialog"
+﻿<adonisControls:AdonisWindow x:Class="HorizontDrilling.Views.CloseAllVD"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -46,8 +46,8 @@
                   IsTabStop="False"
                   ItemsSource="{Binding Items}">
             <TreeView.Resources>
-                <HierarchicalDataTemplate DataType="{x:Type c:SaveFileItem}"
-                                          ItemsSource="{Binding Path=Items}">
+                <HierarchicalDataTemplate DataType="{x:Type c:SaveFile}"
+                                          ItemsSource="{Binding Path=ChildDirty}">
                     <!--<TreeViewItem Header="{Binding Path=FileName}"/>-->
                     <TextBlock Text="{Binding Path=DrityFileName}" />
                 </HierarchicalDataTemplate>
@@ -60,15 +60,15 @@
             <Button x:Name="btSave"
                     TabIndex="1"
                     Content="{x:Static res:Resources.strSave}"
-                    Click="btSave_Click" />
+                    Command="{Binding SaveCommand}" />
             <Button x:Name="btNoSave"
                     TabIndex="2"
                     Content="{x:Static res:Resources.strNoSave}"
-                    Click="btNoSave_Click" />
+                    Command="{Binding NoSaveCommand}" />
             <Button x:Name="btCancel"
                     TabIndex="3"
                     Content="{x:Static res:Resources.strCancel}"
-                    Click="btCancel_Click" />
+                    Command="{Binding CancelCommand}" />
         </StackPanel>
     </Grid>
 </adonisControls:AdonisWindow>

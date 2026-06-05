@@ -4,6 +4,9 @@ using HorizontDrilling.ViewModels;
 using ScottPlot;
 using ScottPlot.AxisPanels;
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -145,8 +148,8 @@ namespace HorizontDrilling.Views
         {
             if ((!BindUsoData) && DataContext is OscUSO32VM vm)
             {
-                var src = RootFileDocumentVM.Find(vm.ContentIDs![1]);
-                if (src is BaseBusUSOVM b)
+                //var src = vm. FindByContentId(vm.ContentIDs![1]);
+                if (vm.baseBusUSOVM is BaseBusUSOVM b)
                 {
                     vm.Name = b.Name;
                     b.OnUSODataEvent += OnUSO32Data;
@@ -161,6 +164,74 @@ namespace HorizontDrilling.Views
                 }
             }
         }
+
+        //private static object? FindByContentId(string contentId)
+        //{
+        //    var visited = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        //    return FindInFileReference(FileReferenceFactory.Root, contentId, visited);
+        //}
+
+        //private static object? FindInFileReference(FileReference? fileReference, string contentId, ISet<object> visited)
+        //{
+        //    if (fileReference == null) return null;
+
+        //    var found = FindInObject(fileReference.Model, contentId, visited);
+        //    if (found != null) return found;
+
+        //    if (fileReference.Children == null) return null;
+        //    foreach (var child in fileReference.Children)
+        //    {
+        //        found = FindInFileReference(child, contentId, visited);
+        //        if (found != null) return found;
+        //    }
+
+        //    return null;
+        //}
+
+        //private static object? FindInObject(object? value, string contentId, ISet<object> visited)
+        //{
+        //    if (value == null) return null;
+
+        //    var type = value.GetType();
+        //    if (type.IsPrimitive || type.IsEnum || value is string || value is decimal)
+        //        return null;
+
+        //    if (!visited.Add(value)) return null;
+
+        //    if (value is VMGlobal vm && vm.ContentID == contentId)
+        //        return value;
+
+        //    if (value is IEnumerable enumerable)
+        //    {
+        //        foreach (var item in enumerable)
+        //        {
+        //            var found = FindInObject(item, contentId, visited);
+        //            if (found != null) return found;
+        //        }
+        //        return null;
+        //    }
+
+        //    foreach (var property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public))
+        //    {
+        //        if (property.GetIndexParameters().Length > 0) continue;
+
+        //        object? propertyValue;
+        //        try
+        //        {
+        //            propertyValue = property.GetValue(value);
+        //        }
+        //        catch
+        //        {
+        //            continue;
+        //        }
+
+        //        var found = FindInObject(propertyValue, contentId, visited);
+        //        if (found != null) return found;
+        //    }
+
+        //    return null;
+        //}
+
         int cntRefr;
         void OnUSO32Data(BaseBusUSOVM sender, int data)
         {

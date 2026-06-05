@@ -37,14 +37,14 @@ namespace WpfDialogs
                 _menuCreate.Priority = 2001;
                 _menuCreate.Command = new RelayCommand(() =>
                 {
-                    DockManagerVM.Add(new DocumentVM 
-                    { 
-                        Title =$"Doc {n++}",
+                    RootDockManagerVM.Current?.Add(new DocumentVM
+                    {
+                        Title = $"Doc {n++}",
                         ContentID = $"CID_{n}",
-                        ToolTip=$"ToolTip {n}",
+                        ToolTip = $"ToolTip {n}",
                         IconSource = "pack://application:,,,/Images/HTabGroup.png"
 
-                }, FormAddedFrom.User);
+                    });
                     
                     //var f = _mainWindow.AddToLayout<FormBase>(false, true);
                     //f.Name = $"FormLogg{n}";

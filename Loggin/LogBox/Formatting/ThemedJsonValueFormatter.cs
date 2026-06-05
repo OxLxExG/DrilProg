@@ -198,7 +198,7 @@ namespace Serilog.Sinks.RichTextBox.Formatting
 
                 using (ApplyStyle(state.Output, style, ref count))
                 {
-                    var escapedKey = SpecialCharsEscaping.Apply((element.Key.Value ?? "null").ToString(), ref count);
+                    var escapedKey = SpecialCharsEscaping.Apply((element.Key.Value ?? "null").ToString()!, ref count);
                     JsonValueFormatter.WriteQuotedJsonString(escapedKey, state.Output);
                 }
 
@@ -327,7 +327,7 @@ namespace Serilog.Sinks.RichTextBox.Formatting
 
             using (ApplyStyle(output, RichTextBoxThemeStyle.Scalar, ref count))
             {
-                var escapedValue = SpecialCharsEscaping.Apply(value.ToString(), ref count);
+                var escapedValue = SpecialCharsEscaping.Apply(value.ToString()!, ref count);
                 JsonValueFormatter.WriteQuotedJsonString(escapedValue, output);
             }
 

@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows7.0</TargetFramework>
+    <TargetFramework>net10.0-windows7.0</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
@@ -37,7 +37,8 @@
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
     <PackageReference Include="ScottPlot" Version="5.0.54" />
     <PackageReference Include="ScottPlot.WPF" Version="5.0.54" />
-    <PackageReference Include="System.IO.Ports" Version="9.0.1" />
+    <!-- Align System.IO.Ports version with Communications project to avoid downgrade warning -->
+    <PackageReference Include="System.IO.Ports" Version="10.0.1" />
   </ItemGroup>
   
   <ItemGroup>
